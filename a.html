@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>መርከብ ጃምቦ ሀውስና ቢንጎ ጨዋታ (full audio)</title>
+    <style>
+        /* ---------- (all original CSS styles, unchanged) ---------- */
+        @font-face {
+            font-family: 'PowerGeez';
+            src: url('https://fonts.cdnfonts.com/s/39143/PowerGeez Unicode.woff') format('woff');
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body { font-family: 'Times New Roman', 'PowerGeez', serif; overflow: hidden; background: black; color: white; position: relative; width: 100vw; height: 100vh; }
+        .pattern-example-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.98); z-index: 5000; align-items: center; justify-content: center; padding: 0; margin: 0; overflow: hidden; }
+        .pattern-example-container { background: rgba(30, 30, 30, 0.95); border: 8px solid goldenrod; width: 100vw; height: 100vh; overflow-y: auto; backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .pattern-example-title { font-family: 'PowerGeez', serif; font-size: 4rem; color: goldenrod; text-align: center; margin-bottom: 40px; font-weight: bold; text-shadow: 0 0 30px goldenrod; }
+        .pattern-example-board { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 10px; width: 90vmin; height: 90vmin; max-width: 800px; max-height: 800px; margin: 0 auto 40px; padding: 15px; background: rgba(255, 255, 255, 0.05); border: 6px solid #3b82f6; border-radius: 15px; }
+        .pattern-example-cell { display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: bold; background: rgba(255, 255, 255, 0.1); border: 3px solid goldenrod; border-radius: 8px; color: white; }
+        .pattern-example-cell.free { background: linear-gradient(45deg, #FFD700, #FFA500); border-color: #DAA520; color: black; font-weight: bold; font-size: 2.5rem; }
+        .pattern-example-cell.winner { background: linear-gradient(45deg, #10b981, #34d399); border-color: #059669; animation: winnerPulse 1.5s infinite; }
+        @keyframes winnerPulse { 0%,100%{transform:scale(1);box-shadow:0 0 30px #10b981,0 0 60px #10b981;}50%{transform:scale(1.1);box-shadow:0 0 60px #10b981,0 0 120px #10b981;} }
+        .page { position: fixed; top:0; left:0; width:100vw; height:100vh; display:none; flex-direction:column; z-index:1; border:8px solid goldenrod; overflow:hidden; }
+        .active-page { display:flex; }
+        #login-page { background:black; align-items:center; justify-content:center; }
+        .main-title { font-family:'PowerGeez',serif; font-size:5rem; font-weight:bold; text-align:center; margin-bottom:40px; animation:titleFlash 1.5s infinite; text-shadow:0 0 40px currentColor; padding:0 20px; }
+        @keyframes titleFlash { 0%,100%{color:#dc2626;}25%{color:goldenrod;}50%{color:#10b981;}75%{color:#3b82f6;} }
+        .login-form { display:flex; flex-direction:column; gap:20px; width:90%; max-width:500px; }
+        .login-input { padding:20px; border:none; border-radius:10px; color:white; font-size:1.8rem; font-weight:bold; cursor:text; text-align:center; background:transparent!important; outline:none; transition:all 0.3s; border-bottom:none!important; }
+        .login-input:focus { background:transparent!important; box-shadow:none; border-bottom-color:transparent; }
+        .idg-info { position:absolute; bottom:20px; left:20px; color:white!important; font-size:1.5rem!important; font-weight:bold; text-shadow:0 0 5px white; }
+        .flashing-golden { animation:flashGolden 1s infinite; color:gold; text-shadow:0 0 10px gold,0 0 20px goldenrod; }
+        @keyframes flashGolden { 0%,100%{opacity:1;color:gold;}50%{opacity:0.6;color:goldenrod;} }
+        .login-next-btn { position:absolute; bottom:30px; right:30px; width:80px; height:80px; background:linear-gradient(45deg,#FFD700,#FFA500); border:none; color:black; font-size:3.5rem; cursor:pointer; z-index:100; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 0 30px goldenrod; animation:arrowPulse 2s infinite; transition:all 0.3s; }
+        @keyframes arrowPulse { 0%,100%{transform:scale(1);box-shadow:0 0 30px goldenrod;}50%{transform:scale(1.1);box-shadow:0 0 50px goldenrod;} }
+        #pattern-page .board-header { background:rgba(0,0,0,0.98); border-bottom:6px solid goldenrod; padding:0 20px; height:70px; margin-bottom:0; }
+        .board-header { width:100%; height:70px; display:flex; align-items:center; padding:0 15px; background:rgba(0,0,0,0.95); border-bottom:4px solid goldenrod; z-index:100; }
+        .header-center { flex:1; text-align:center; }
+        .header-left,.header-right { display:flex; gap:10px; align-items:center; width:auto; }
+        .header-title { font-family:'PowerGeez',serif; font-size:2rem; font-weight:bold; animation:patternFlash 2s infinite; color:white; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+        @keyframes patternFlash { 0%{color:#dc2626;text-shadow:0 0 30px #dc2626;}33%{color:goldenrod;text-shadow:0 0 40px goldenrod;}66%{color:#10b981;text-shadow:0 0 30px #10b981;}100%{color:#dc2626;text-shadow:0 0 30px #dc2626;} }
+        .patterns-container { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; width:100%; height:calc(100vh - 70px); padding:15px; overflow-y:auto; flex:1; }
+        .pattern-card { background:rgba(255,255,255,0.05); border:3px solid goldenrod; border-radius:8px; cursor:pointer; transition:all 0.3s; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:2rem; color:white; padding:20px 8px; text-align:center; font-family:'PowerGeez',serif; min-height:120px; overflow:hidden; position:relative; animation:cardGlow 2s infinite alternate; font-weight:bold; line-height:1.2; width:100%; }
+        @keyframes cardGlow { 0%{box-shadow:0 0 5px goldenrod,0 0 10px goldenrod;}100%{box-shadow:0 0 20px goldenrod,0 0 40px #ffd700;} }
+        .pattern-card:hover { background:rgba(255,215,0,0.15); transform:scale(1.05); box-shadow:0 0 15px goldenrod; }
+        .pattern-card.selected { background:rgba(16,185,129,0.3); border-color:#10b981; animation:selectedPulse 1s infinite; }
+        @keyframes selectedPulse { 0%,100%{box-shadow:0 0 20px #10b981;}50%{box-shadow:0 0 40px #10b981;} }
+        #board-page .board-header { padding:0 15px; margin-bottom:0; height:70px; }
+        .boards-scroll-container { position:relative; width:100%; height:calc(100vh - 70px); margin-top:0; overflow:auto; }
+        .selected-count-large { font-size:2.8rem!important; font-weight:bold; color:goldenrod; text-shadow:0 0 20px goldenrod; animation:countPulse 2s infinite; min-width:70px; text-align:center; margin-left:15px; }
+        .potential-won-display { font-size:1.8rem!important; font-weight:bold; color:#10b981; text-shadow:0 0 15px #10b981; background:rgba(16,185,129,0.2); padding:8px 16px; border-radius:10px; border:2px solid #10b981; margin-left:15px; min-width:120px; text-align:center; }
+        .countdown-timer { font-size:2rem!important; font-weight:bold; color:#dc2626; text-shadow:0 0 20px #dc2626; background:rgba(220,38,38,0.2); padding:8px 16px; border-radius:10px; border:2px solid #dc2626; margin-left:15px; min-width:120px; text-align:center; animation:timerPulse 1s infinite; }
+        @keyframes timerPulse { 0%,100%{opacity:1;}50%{opacity:0.7;} }
+        @keyframes countPulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.1);} }
+        .dropdown { position:relative; display:inline-block; }
+        .dropdown-btn { background:rgba(255,255,255,0.1); border:2px solid goldenrod; border-radius:8px; color:white; padding:8px 15px; font-size:1.2rem; cursor:pointer; min-width:90px; text-align:center; transition:all 0.3s; height:40px; font-weight:bold; }
+        .dropdown-btn:hover { background:rgba(255,215,0,0.2); box-shadow:0 0 15px goldenrod; }
+        .dropdown-content { display:none; position:absolute; background:rgba(0,0,0,0.95); min-width:120px; box-shadow:0 8px 16px rgba(0,0,0,0.5); z-index:1000; border:2px solid goldenrod; border-radius:8px; overflow:hidden; top:100%; left:0; margin-top:5px; }
+        .dropdown-content.show { display:block; }
+        .dropdown-item { color:white; padding:12px 16px; text-decoration:none; display:block; cursor:pointer; transition:all 0.2s; font-size:1.1rem; text-align:center; }
+        .dropdown-item:hover { background:rgba(255,215,0,0.2); color:goldenrod; }
+        .scroll-controls { display:flex; gap:10px; align-items:center; }
+        .scroll-btn { background:rgba(255,255,255,0.1); border:2px solid goldenrod; border-radius:8px; color:goldenrod; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.5rem; transition:all 0.3s; }
+        .auto-scroll-icon-btn { background:rgba(255,255,255,0.1); border:2px solid goldenrod; border-radius:8px; color:goldenrod; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.5rem; transition:all 0.3s; }
+        .auto-scroll-icon-btn.playing { background:rgba(16,185,129,0.2); border-color:#10b981; color:#10b981; }
+        .boards-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(100px,1fr)); gap:10px; padding:20px; width:100%; }
+        .board-number { background:rgba(255,255,255,0.1); border:4px solid goldenrod; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:3rem; font-weight:bold; color:white; cursor:pointer; transition:all 0.3s; min-height:90px; aspect-ratio:1; text-shadow:0 0 10px white; }
+        .board-number:hover { background:rgba(255,215,0,0.3); transform:scale(1.1); box-shadow:0 0 25px goldenrod; }
+        .board-number.selected { background:goldenrod; color:black; animation:selectedPulse 1s infinite; }
+        .board-number.disabled-selection { opacity:0.5; cursor:not-allowed; pointer-events:none; }
+        #game-page { background:black; }
+        .game-header { position:absolute; top:0; left:0; width:100%; height:70px; display:flex; align-items:center; justify-content:space-between; padding:0 15px; background:rgba(0,0,0,0.98); border-bottom:4px solid goldenrod; z-index:100; gap:10px; }
+        .icon-btn { background:transparent; border:none; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.3s; font-size:1.2rem; min-width:35px; height:35px; border-radius:8px; padding:0; }
+        .icon-btn:hover { color:goldenrod; transform:scale(1.1); text-shadow:0 0 15px goldenrod; background:rgba(255,215,0,0.1); }
+        .check-winner-icon { width:35px; height:35px; background:rgba(16,185,129,0.2); border:2px solid #10b981; border-radius:50%; color:#10b981; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.2rem; font-weight:bold; transition:all 0.3s; padding:0; margin:0; flex-shrink:0; }
+        .check-winner-icon:hover { background:rgba(16,185,129,0.3); box-shadow:0 0 20px #10b981; transform:scale(1.1); }
+        .play-stop-btn { width:35px; height:35px; border-radius:50%; background:rgba(16,185,129,0.2); border:2px solid #10b981; color:#10b981; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.2rem; transition:all 0.3s; padding:0; margin:0; flex-shrink:0; }
+        .play-stop-btn:hover { background:rgba(16,185,129,0.3); box-shadow:0 0 20px #10b981; transform:scale(1.1); }
+        .play-stop-btn.active { background:rgba(220,38,38,0.2); border-color:#dc2626; color:#dc2626; animation:pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100%{box-shadow:0 0 15px #dc2626;}50%{box-shadow:0 0 30px #dc2626;} }
+        .icon-only { width:35px; height:35px; font-size:1.2rem; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(255,255,255,0.1); border:2px solid transparent; transition:all 0.3s; flex-shrink:0; }
+        .icon-only:hover { background:rgba(255,215,0,0.2); border-color:goldenrod; transform:scale(1.1); box-shadow:0 0 20px goldenrod; }
+        .game-title-large { font-family:'PowerGeez',serif; font-size:1.8rem; font-weight:bold; animation:gameTitleExtensive 3s infinite; color:white; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 0 30px currentColor; padding:0 10px; margin:0; flex:1; min-width:0; max-width:100%; }
+        @keyframes gameTitleExtensive { 0%{color:#dc2626;text-shadow:0 0 30px #dc2626,0 0 60px #dc2626;}20%{color:#f97316;text-shadow:0 0 40px #f97316,0 0 80px #f97316;}40%{color:goldenrod;text-shadow:0 0 50px goldenrod,0 0 100px goldenrod;}60%{color:#10b981;text-shadow:0 0 40px #10b981,0 0 80px #10b981;}80%{color:#3b82f6;text-shadow:0 0 30px #3b82f6,0 0 60px #3b82f6;}100%{color:#dc2626;text-shadow:0 0 30px #dc2626,0 0 60px #dc2626;} }
+        .search-bar { padding:6px 10px; background:rgba(255,255,255,0.1); border:2px solid goldenrod; border-radius:8px; color:white; font-size:0.9rem; width:100px; transition:all 0.3s; height:35px; flex-shrink:0; }
+        .search-bar:focus { outline:none; background:rgba(255,255,255,0.15); box-shadow:0 0 20px goldenrod; width:110px; }
+        .potential-amount-game { color:#00ff00!important; font-size:1.2rem; font-weight:bold; text-shadow:0 0 20px #00ff00; background:transparent; padding:5px 12px; border-radius:8px; border:2px solid #00ff00; min-width:80px; text-align:center; flex-shrink:0; cursor:pointer; transition:all 0.3s; animation:colorCycle 3s infinite; }
+        .potential-amount-game:hover { background:rgba(0,255,0,0.1); box-shadow:0 0 20px #00ff00; transform:scale(1.05); }
+        @keyframes colorCycle { 0%{color:#ff0000!important;border-color:#ff0000;text-shadow:0 0 20px #ff0000;}33%{color:#0000ff!important;border-color:#0000ff;text-shadow:0 0 20px #0000ff;}66%{color:#00ff00!important;border-color:#00ff00;text-shadow:0 0 20px #00ff00;}100%{color:#ff0000!important;border-color:#ff0000;text-shadow:0 0 20px #ff0000;} }
+        .last-called-btn { padding:5px 12px; background:rgba(0,0,0,0.6); border:2px solid goldenrod; border-radius:20px; color:white; font-size:1.1rem; font-weight:bold; min-width:90px; text-align:center; transition:all 0.3s; flex-shrink:0; letter-spacing:2px; }
+        .last-called-btn.pulsate-red { background:rgba(220,38,38,0.8); border-color:#dc2626; animation:redPulse 1.2s infinite; color:white; text-shadow:0 0 10px white; }
+        @keyframes redPulse { 0%,100%{box-shadow:0 0 15px #dc2626;background:rgba(220,38,38,0.8);}50%{box-shadow:0 0 30px #dc2626;background:rgba(220,38,38,1);} }
+        .game-stopped-display { display:none; }
+        .game-content { margin-top:75px; display:grid; grid-template-columns:100px 1fr; grid-template-rows:repeat(5,1fr); gap:15px; width:100%; height:calc(100vh - 75px); padding:20px; }
+        .letter-cell { display:flex; align-items:center; justify-content:center; font-size:4.5rem; font-weight:bold; border-radius:12px; color:black; background:linear-gradient(45deg,#FFD700,#FFA500); text-shadow:0 0 20px rgba(0,0,0,0.5); border:3px solid #DAA520; cursor:pointer; transition:all 0.3s; position:relative; }
+        .letter-cell:hover { transform:scale(1.05); box-shadow:0 0 40px goldenrod; }
+        .numbers-row { display:grid; grid-template-columns:repeat(15,1fr); gap:10px; width:100%; padding:10px; background:rgba(59,130,246,0.1); border-radius:12px; border:1px solid #3b82f6; box-shadow:0 0 20px rgba(59,130,246,0.5); position:relative; overflow:hidden; }
+        .number-btn { display:flex; align-items:center; justify-content:center; background:linear-gradient(45deg,#1e40af,#3b82f6); border:3px solid #1e40af; border-radius:10px; font-size:2.8rem; font-weight:bold; color:white; cursor:default; transition:all 0.3s; box-shadow:0 4px 15px rgba(59,130,246,0.4); padding:5px; min-height:80px; text-shadow:0 0 10px white; pointer-events:none; position:relative; z-index:2; }
+        .number-btn.called { background:linear-gradient(45deg,#FFD700,#FFA500); border-color:#DAA520; color:black; animation:numberCalled 0.5s ease-out forwards; transform:scale(1.15); box-shadow:0 0 35px goldenrod; }
+        .number-btn.shuffling { background:linear-gradient(45deg,#1d4ed8,#60a5fa); border-color:#3b82f6; animation:shuffleEffect 0.1s infinite alternate; }
+        @keyframes shuffleEffect { 0%{transform:rotate(-5deg) scale(1.1);}100%{transform:rotate(5deg) scale(1.2);} }
+        @keyframes numberCalled { 0%{transform:translateY(-20px) scale(0.8);opacity:0;}70%{transform:translateY(5px) scale(1.2);opacity:1;}100%{transform:translateY(0) scale(1.15);opacity:1;} }
+        #stats-page { background:black; }
+        .stats-container { padding:20px; flex:1; overflow-y:auto; }
+        .stats-card { background:rgba(255,255,255,0.05); border:3px solid goldenrod; border-radius:12px; padding:20px; margin-bottom:20px; }
+        .stats-title { font-family:'PowerGeez',serif; font-size:2.5rem; color:goldenrod; margin-bottom:15px; text-align:center; }
+        .stats-value { font-size:3rem; font-weight:bold; color:#10b981; text-align:center; margin:10px 0; text-shadow:0 0 20px #10b981; }
+        .stats-label { font-size:1.5rem; color:white; text-align:center; margin-bottom:10px; }
+        .date-filters { display:flex; gap:10px; margin:20px 0; justify-content:center; flex-wrap:wrap; }
+        .date-input { padding:10px; background:rgba(255,255,255,0.1); border:2px solid goldenrod; border-radius:8px; color:white; font-size:1.1rem; }
+        .stats-btn { background:rgba(59,130,246,0.2); border:2px solid #3b82f6; border-radius:8px; color:white; padding:10px 20px; font-size:1.2rem; cursor:pointer; transition:all 0.3s; margin:5px; }
+        .stats-btn:hover { background:rgba(59,130,246,0.3); box-shadow:0 0 15px #3b82f6; }
+        .fullscreen-notification,.login-success-notification,.selection-error-notification,.loser-notification { position:fixed; top:0; left:0; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; font-family:'PowerGeez',serif; font-size:clamp(3rem,12vw,8rem); font-weight:900; text-align:center; z-index:9999; pointer-events:none; background:rgba(0,0,0,0.98); padding:20px; border:8px solid rgba(0,255,0,0.7); word-break:break-word; white-space:pre-wrap; line-height:1.3; box-sizing:border-box; animation:notificationAppear 7s forwards; margin:0; text-shadow:0 0 30px currentColor; }
+        .fullscreen-notification{color:goldenrod;}.login-success-notification{color:#10b981;}.selection-error-notification{color:#f97316;}.loser-notification{color:#dc2626;}
+        @keyframes notificationAppear { 0%{opacity:0;transform:scale(0.5);}15%{opacity:1;transform:scale(1);}85%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(0.5);} }
+        .winner-display { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.98); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:9998; text-align:center; padding:40px; overflow:hidden; }
+        .winner-display.active{display:flex;}
+        .winner-message { font-family:'PowerGeez',serif; font-size:5rem; font-weight:bold; color:goldenrod; text-shadow:0 0 50px goldenrod,0 0 100px goldenrod; margin-bottom:40px; animation:winnerMessagePulse 2s infinite; z-index:2; }
+        @keyframes winnerMessagePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+        .winner-board-container{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:15px;width:80vmin;height:80vmin;max-width:700px;max-height:700px;margin:20px auto;padding:20px;background:rgba(255,255,255,0.05);border:8px solid #10b981;border-radius:20px;box-shadow:0 0 100px #10b981;z-index:2;animation:none;}
+        .winner-cell{display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:bold;background:rgba(255,255,255,0.1);border:3px solid goldenrod;border-radius:10px;color:white;position:relative;}
+        .winner-cell.free{background:linear-gradient(45deg,#FFD700,#FFA500);border-color:#DAA520;color:black;font-weight:bold;font-size:2.5rem;}
+        .winner-cell.winning-cell{background:linear-gradient(45deg,#10b981,#34d399);border-color:#059669;animation:winningCellGlow 1.5s infinite alternate;box-shadow:0 0 30px #10b981,0 0 60px #10b981;transform:scale(1.1);}
+        @keyframes winningCellGlow{0%{background:linear-gradient(45deg,#10b981,#34d399);box-shadow:0 0 30px #10b981,0 0 60px #10b981;}100%{background:linear-gradient(45deg,#34d399,#10b981);box-shadow:0 0 60px #10b981,0 0 120px #10b981;}}
+        .dolls-bg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden;}
+        .doll{position:absolute;font-size:4rem;animation:jumpDoll 2s infinite ease-in-out;opacity:0.8;filter:drop-shadow(0 0 15px rgba(255,215,0,0.5));}
+        @keyframes jumpDoll{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-80px) rotate(20deg);}}
+        .floating-number{position:fixed;font-family:'PowerGeez',serif;font-size:3.5rem!important;font-weight:900;color:black!important;background:linear-gradient(45deg,#FFD700,#FFA500)!important;text-shadow:0 0 10px rgba(0,0,0,0.5);z-index:10000;pointer-events:none;animation:floatFromLetter 1.5s linear forwards;padding:10px 20px;border-radius:12px;border:3px solid #DAA520;box-shadow:0 0 25px goldenrod;transform:translate(-50%,-50%);min-width:120px;text-align:center;display:flex;align-items:center;justify-content:center;white-space:nowrap;}
+        @keyframes floatFromLetter{0%{left:var(--start-x);top:var(--start-y);opacity:1;transform:translate(-50%,-50%) scale(1);}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1);}80%{opacity:1;transform:translate(-50%,-50%) scale(1.05);}100%{left:var(--target-x);top:var(--target-y);opacity:0;transform:translate(-50%,-50%) scale(0.8);}}
+        .interactive-header{animation:headerRainbow 4s infinite linear;text-shadow:0 0 30px currentColor,0 0 60px currentColor;transform-origin:center;display:inline-block;}
+        @keyframes headerRainbow{0%{color:#ff0000;transform:scale(1) rotate(0deg);}14%{color:#ff7f00;transform:scale(1.05) rotate(2deg);}28%{color:#ffff00;transform:scale(1.1) rotate(0deg);}42%{color:#00ff00;transform:scale(1.05) rotate(-2deg);}57%{color:#0000ff;transform:scale(1) rotate(0deg);}71%{color:#4b0082;transform:scale(1.05) rotate(2deg);}85%{color:#8b00ff;transform:scale(1.1) rotate(0deg);}100%{color:#ff0000;transform:scale(1) rotate(0deg);}}
+        .floating-win-button{position:fixed;width:70vmin;height:35vmin;max-width:700px;max-height:350px;padding:15px 10px;border-radius:50%;background:transparent!important;backdrop-filter:none;border:6px solid;box-shadow:0 0 40px,0 0 80px;display:flex;align-items:center;justify-content:center;font-size:min(6.5rem,16vw);font-weight:900;text-shadow:0 0 30px,0 0 60px;cursor:pointer;z-index:9997;pointer-events:auto;transition:0.2s;font-family:'PowerGeez',serif;line-height:1.1;text-align:center;word-break:break-word;white-space:normal;animation:moveInsideViewport 60s infinite linear, dynamicColor 3s infinite;}
+        .floating-win-button:hover{background:rgba(255,255,255,0.1)!important;border-color:currentColor;transform:scale(1.1);box-shadow:0 0 80px currentColor;}
+        @keyframes dynamicColor{0%{color:#ff0000;border-color:#ff0000;text-shadow:0 0 30px #ff0000,0 0 60px #ff0000;box-shadow:0 0 40px #ff0000,0 0 80px #ff0000;}33%{color:#00ff00;border-color:#00ff00;text-shadow:0 0 30px #00ff00,0 0 60px #00ff00;box-shadow:0 0 40px #00ff00,0 0 80px #00ff00;}66%{color:#0000ff;border-color:#0000ff;text-shadow:0 0 30px #0000ff,0 0 60px #0000ff;box-shadow:0 0 40px #0000ff,0 0 80px #0000ff;}100%{color:#ff0000;border-color:#ff0000;text-shadow:0 0 30px #ff0000,0 0 60px #ff0000;box-shadow:0 0 40px #ff0000,0 0 80px #ff0000;}}
+        @keyframes moveInsideViewport{0%{left:35vmin;top:20vmin;transform:translate(-50%,-50%);}12.5%{left:calc(100vw - 35vmin);top:20vmin;transform:translate(-50%,-50%);}25%{left:calc(100vw - 35vmin);top:calc(100vh - 20vmin);transform:translate(-50%,-50%);}37.5%{left:35vmin;top:calc(100vh - 20vmin);transform:translate(-50%,-50%);}50%{left:35vmin;top:20vmin;transform:translate(-50%,-50%);}62.5%{left:calc(100vw - 35vmin);top:50vh;transform:translate(-50%,-50%);}75%{left:50vw;top:calc(100vh - 20vmin);transform:translate(-50%,-50%);}87.5%{left:35vmin;top:50vh;transform:translate(-50%,-50%);}100%{left:35vmin;top:20vmin;transform:translate(-50%,-50%);}}
+        .fullscreen-countdown{position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.98);display:none;align-items:center;justify-content:center;z-index:10000;font-family:'PowerGeez',serif;text-align:center;padding:20px;box-sizing:border-box;border:12px solid goldenrod;flex-direction:column;}
+        .fullscreen-countdown.active{display:flex;}
+        .countdown-message{font-size:clamp(4rem,15vw,12rem);font-weight:900;color:#dc2626;text-shadow:0 0 50px #dc2626,0 0 100px #dc2626;line-height:1.2;word-break:break-word;white-space:pre-wrap;margin-bottom:20px;}
+        .countdown-time{font-size:clamp(6rem,20vw,16rem);font-weight:900;color:#dc2626;text-shadow:0 0 50px #dc2626,0 0 100px #dc2626;line-height:1.2;animation:flashRed 0.5s infinite alternate;}
+        @keyframes flashRed{from{opacity:1;text-shadow:0 0 50px #dc2626,0 0 100px #dc2626;}to{opacity:0.9;text-shadow:0 0 80px #dc2626,0 0 160px #dc2626;}}
+        .flower-corner{position:fixed;width:150px;height:150px;background:radial-gradient(circle, rgba(255,215,0,0.8) 0%, rgba(255,140,0,0.5) 70%, transparent 100%);border-radius:50%;z-index:10001;pointer-events:none;animation:flowerBloom 0.8s infinite alternate ease-in-out;display:none;}
+        .flower-corner.active{display:block;}
+        .flower-corner::before,.flower-corner::after{content:"🌼🌺🌸";position:absolute;font-size:2.5rem;animation:petalSpin 5s infinite linear;}
+        .flower-corner::before{top:-20px;left:20px;}
+        .flower-corner::after{bottom:-20px;right:20px;}
+        @keyframes flowerBloom{0%{transform:scale(0.8);opacity:0.7;}100%{transform:scale(1.3);opacity:1;}}
+        @keyframes petalSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+        #flower-tl{top:0;left:0;transform:translate(-30%,-30%);}#flower-tr{top:0;right:0;transform:translate(30%,-30%);}#flower-bl{bottom:0;left:0;transform:translate(-30%,30%);}#flower-br{bottom:0;right:0;transform:translate(30%,30%);}
+    </style>
+</head>
+<body>
+    <!-- all original HTML unchanged (kept exactly as provided) -->
+    <div id="pattern-example-modal" class="pattern-example-modal"><div class="pattern-example-container"><div class="pattern-example-title" id="pattern-example-title">የድል ቅርጽ ምሳሌ</div><div class="pattern-example-board" id="pattern-example-board"></div><button class="stats-btn" onclick="closePatternExample()" style="margin:0 auto;display:block;padding:15px 40px;font-size:1.2rem;">ወደ ካርቴላ ምረጥ ቀጥል</button></div></div>
+    <div id="winner-display" class="winner-display"><div class="dolls-bg" id="dolls-bg"></div><div class="winner-message" id="winner-message"></div><div class="winner-board-container" id="winner-board"></div></div>
+    <div id="stats-page" class="page"><div class="board-header"><div class="header-left"><div class="icon-btn" onclick="goToPage('pattern-page')">←</div></div><div class="header-center"><div class="header-title interactive-header">መርከብ ጃምቦ ሃውስና ቢንጎ ጨዋታ</div></div><div class="header-right"><div class="icon-btn" onclick="toggleFullscreen()">⛶</div></div></div><div class="stats-container"><div class="stats-card"><div class="stats-title">ጠቅላላ የተጫወተ መጠን</div><div class="stats-value" id="total-played-amount">0</div><div class="stats-label">(የተመረጡ ካርቴላዎች × የጨዋታ ዋጋ)</div></div><div class="stats-card"><div class="stats-title">የተቀነሰ ጥቅል ብዛት</div><div class="stats-value" id="down-count">400,000</div><div class="stats-label">(400,000 - ጠቅላላ የተጫወተ መጠን)</div></div><div class="stats-card"><div class="stats-title">ጠቅላላ ትርፍ</div><div class="stats-value" id="total-profit">0</div><div class="stats-label">(20% ከጠቅላላ የተጫወተ መጠን)</div></div><div class="date-filters"><input type="date" class="date-input" id="date-from"><input type="date" class="date-input" id="date-to"><button class="stats-btn" onclick="filterStats()">አፍርስ</button><button class="stats-btn" onclick="resetWithPassword('stats')">እንደገና ጀምር</button></div></div></div>
+    <div id="login-page" class="page active-page"><div class="main-title interactive-header">መርከብ ጃምቦ ሀውስና ቢንጎ ጨዋታ</div><div class="login-form"><input type="text" class="login-input" id="username-btn" placeholder="Enter Username" autocomplete="off"><input type="password" class="login-input" id="password-btn" placeholder="Enter Password" autocomplete="off"></div><div class="idg-info">Insight Digital Group (IDG), <span class="flashing-golden">0951345346</span>, Ethiopia</div><button class="icon-btn" onclick="toggleFullscreen()" style="position:absolute;top:20px;right:20px;">⛶</button><button class="login-next-btn" onclick="login()">→</button></div>
+    <div id="pattern-page" class="page"><div class="board-header"><div class="header-left"><div class="icon-btn" onclick="goToPage('login-page')">←</div><div class="icon-btn" onclick="openStats()">📊</div></div><div class="header-center"><div class="header-title interactive-header">መርከብ ጃምቦ ሀውስና ቢንጎ ጨዋታ</div></div><div class="header-right"><div class="icon-btn" onclick="goToPage('board-page')">→</div><div class="icon-btn" onclick="toggleFullscreen()">⛶</div></div></div><div class="patterns-container" id="patterns-container"></div></div>
+    <div id="board-page" class="page"><div class="board-header"><div class="header-left"><div class="icon-btn" onclick="goToPage('pattern-page')">←</div><div class="selected-count-large" id="selected-count-large">0</div><div class="potential-won-display" id="potential-won-display">0</div><div class="countdown-timer" id="countdown-timer">13:00</div></div><div class="header-center"><div class="header-title interactive-header">መርከብ ጃምቦ ሀውስና ቢንጎ ጨዋታ</div></div><div class="header-right"><div class="dropdown"><button class="dropdown-btn" id="game-amount-btn">100</button><div class="dropdown-content" id="game-amount-dropdown"><div class="dropdown-item" onclick="setGameAmount(100)">100</div><div class="dropdown-item" onclick="setGameAmount(200)">200</div><div class="dropdown-item" onclick="setGameAmount(500)">500</div><div class="dropdown-item" onclick="setGameAmount(1000)">1000</div><div class="dropdown-item" onclick="setGameAmount(1500)">1500</div></div></div><div class="dropdown"><button class="dropdown-btn" id="round-btn">4</button><div class="dropdown-content" id="round-dropdown"><div class="dropdown-item" onclick="setRounds(1)">1</div><div class="dropdown-item" onclick="setRounds(2)">2</div><div class="dropdown-item" onclick="setRounds(4)">4</div><div class="dropdown-item" onclick="setRounds(6)">6</div><div class="dropdown-item" onclick="setRounds(8)">8</div><div class="dropdown-item" onclick="setRounds(10)">10</div><div class="dropdown-item" onclick="setRounds(12)">12</div></div></div><div class="scroll-controls"><div class="scroll-btn" onclick="scrollBoards(-100)">↑</div><div class="scroll-btn" onclick="scrollBoards(100)">↓</div><button class="auto-scroll-icon-btn" id="auto-scroll-btn" onclick="toggleAutoScroll()">⏸</button></div><div class="icon-btn" onclick="goToPage('game-page')">→</div><div class="icon-btn" onclick="toggleFullscreen()">⛶</div></div></div><div class="boards-scroll-container" id="boards-scroll-container"><div class="boards-container" id="boards-container"><div class="boards-grid" id="boards-grid"></div></div></div><div id="fullscreen-countdown" class="fullscreen-countdown"><div class="countdown-message">ጨዋታው ሊጀምር</div><div class="countdown-time" id="countdown-time-display">02:00</div></div></div>
+    <div id="game-page" class="page"><div class="game-header"><div class="header-left"><div class="icon-btn icon-only" onclick="goToPage('board-page')">←</div><div class="icon-btn icon-only" onclick="resetGameNoPrompt()">↻</div><div class="icon-btn icon-only" id="shuffle-btn" onclick="shuffleNumbers()">🔀</div><div class="check-winner-icon" onclick="checkWinner()">✓</div><input type="text" class="search-bar" id="board-check-input" placeholder="ካርቴላ #"></div><div class="header-center"><div class="game-title-large interactive-header">መርከብ ጃምቦ ሀውስና ቢንጎ ጨዋታ</div></div><div class="header-right"><div class="last-called-btn" id="lastCalledBtn">-</div><button class="play-stop-btn" id="play-stop-btn" onclick="toggleGamePlay()">▶</button><div class="potential-amount-game" id="potential-amount-game" onclick="floatingWinClick()">0 ብር</div><div class="icon-btn icon-only" onclick="toggleFullscreen()">⛶</div></div></div><div id="game-stopped-display" class="game-stopped-display"></div><div class="game-content"><div class="letter-cell" onclick="callLetter('B')" id="letter-B">B</div><div class="numbers-row" id="b-numbers"></div><div class="letter-cell" onclick="callLetter('I')" id="letter-I">I</div><div class="numbers-row" id="i-numbers"></div><div class="letter-cell" onclick="callLetter('N')" id="letter-N">N</div><div class="numbers-row" id="n-numbers"></div><div class="letter-cell" onclick="callLetter('G')" id="letter-G">G</div><div class="numbers-row" id="g-numbers"></div><div class="letter-cell" onclick="callLetter('O')" id="letter-O">O</div><div class="numbers-row" id="o-numbers"></div></div></div>
+    <div id="flower-tl" class="flower-corner"></div><div id="flower-tr" class="flower-corner"></div><div id="flower-bl" class="flower-corner"></div><div id="flower-br" class="flower-corner"></div>
+    <div id="floatingWinBtn" class="floating-win-button" onclick="floatingWinClick()">0 ብር</div>
+
+    <script>
+        // ------------------ AUDIO HELPER (plays .mp3 from same folder) ------------------
+        function playSound(filename) {
+            try {
+                let audio = new Audio(filename);
+                audio.play().catch(e => console.log("Audio play failed (maybe autoplay policy):", e));
+            } catch (e) { console.log("Audio error", e); }
+        }
+
+        // ---------- original global state, extended with audio flags if needed ----------
+        let gameState = {
+            username: '', password: '',
+            selectedPattern: 0, selectedPatternName: 'መስመርና አምድ',
+            selectedBoards: new Set(),
+            currentRound: 1, totalRounds: 4,
+            calledNumbers: new Set(),
+            wonAmount: 0,
+            gameValue: 100,
+            boardData: {},
+            isShuffling: false,
+            remainingNumbers: [],
+            lastCalledNumber: null,
+            playState: 0, // 0 stopped, 1 playing, 2 paused
+            countdownTimer: null, countdownTime: 780,
+            editedTotalPlayed: null,
+            editedGameValue: null,
+            editedTotalRounds: null,
+            gameActive: false,
+            autoScrollEnabled: false,
+            patternExampleTimeout: null,
+            winnerTimeout: null,
+            gameStarted: false,
+            autoCallInterval: null,
+            unifiedExampleIndex: 0,
+            unifiedExampleInterval: null
+        };
+
+        // Pattern definitions (unchanged)
+        const patternDefinitions = [
+            { nameAm: "መስመርና አምድ", nameEn: "Row/Column/Diagonal" },
+            { nameAm: "4 ጥግ", nameEn: "4 Corners", example: [0,4,20,24] },
+            { nameAm: "X ፎርም", nameEn: "X", example: [0,4,6,8,12,16,20,24] },
+            { nameAm: "T ፎርም", nameEn: "T", example: [0,1,2,3,4, 2,7,12,17,22] },
+            { nameAm: "U ፎርም", nameEn: "U", example: [0,5,10,15,20, 20,21,22,23,24, 4,9,14,19,24] },
+            { nameAm: "L ፎርም", nameEn: "L", example: [0,5,10,15,20, 20,21,22,23,24] },
+            { nameAm: "+ ምልክት", nameEn: "Plus", example: [2,7,12,17,22, 10,11,12,13,14] },
+            { nameAm: "ሙሉ ቤት", nameEn: "Full House", example: Array.from({length:25}, (_,i)=>i) },
+            { nameAm: "ካሬ", nameEn: "Square", example: [0,1,2,3,4, 4,9,14,19,24, 20,21,22,23,24, 0,5,10,15,20] },
+            { nameAm: "ልብ", nameEn: "Heart", example: [1,2,3,5,9,10,14,15,19,21,22,23] }
+        ];
+        const amharicPatterns = patternDefinitions.map(p => p.nameAm);
+        const patternExamples = {1:patternDefinitions[1].example,2:patternDefinitions[2].example,3:patternDefinitions[3].example,4:patternDefinitions[4].example,5:patternDefinitions[5].example,6:patternDefinitions[6].example,7:patternDefinitions[7].example,8:patternDefinitions[8].example,9:patternDefinitions[9].example};
+        const unifiedLinePatterns = [[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];
+        const unifiedExamples = [{name:"Row (top row)",pattern:[0,1,2,3,4]},{name:"Column (middle col)",pattern:[2,7,12,17,22]},{name:"Diagonal (top-left to bottom-right)",pattern:[0,6,12,18,24]},{name:"Diagonal (top-right to bottom-left)",pattern:[4,8,12,16,20]}];
+
+        // ----- DOM listeners and init (unchored but we inject audio where needed) -----
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePatterns();
+            initializeBoards();
+            initializeNumberRows();
+            setupEventListeners();
+            setupDropdowns();
+            createFloatingWinButton();
+            updateFloatingWinAmount();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('username-btn').addEventListener('input', e => gameState.username = e.target.value);
+            document.getElementById('password-btn').addEventListener('input', e => gameState.password = e.target.value);
+            document.getElementById('password-btn').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+            document.getElementById('board-check-input').addEventListener('keypress', e => { if (e.key === 'Enter') checkWinner(); });
+        }
+        function setupDropdowns() {
+            const gameAmountBtn = document.getElementById('game-amount-btn');
+            const gameAmountDropdown = document.getElementById('game-amount-dropdown');
+            const roundBtn = document.getElementById('round-btn');
+            const roundDropdown = document.getElementById('round-dropdown');
+            gameAmountBtn.addEventListener('click', e => { e.stopPropagation(); gameAmountDropdown.classList.toggle('show'); roundDropdown.classList.remove('show'); });
+            roundBtn.addEventListener('click', e => { e.stopPropagation(); roundDropdown.classList.toggle('show'); gameAmountDropdown.classList.remove('show'); });
+            document.addEventListener('click', () => { gameAmountDropdown.classList.remove('show'); roundDropdown.classList.remove('show'); });
+        }
+
+        // notification functions unchanged
+        function showFullscreenNotification(text) { createNotif(text,'fullscreen-notification'); }
+        function showLoginSuccessNotification(text) { createNotif(text,'login-success-notification'); }
+        function showSelectionErrorNotification(text) { createNotif(text,'selection-error-notification'); }
+        function showLoserNotification(text) { createNotif(text,'loser-notification'); }
+        function createNotif(text,cls){ const e=document.querySelector('.'+cls); if(e)e.remove(); const n=document.createElement('div'); n.className=cls; n.textContent=text; document.body.appendChild(n); setTimeout(()=>n.remove(),7000); }
+
+        // ----- LOGIN (Login.mp3.mp3) -----
+        function login() {
+            gameState.username = document.getElementById('username-btn').value;
+            gameState.password = document.getElementById('password-btn').value;
+            if (gameState.username && gameState.password) {
+                playSound('Login.mp3.mp3');   // <-- added
+                showLoginSuccessNotification('ወደ መርከብ ጃምቦ ሀውስና ቢንጎ ጨዋታ እንኳን በደህና መጡ');
+                setTimeout(() => goToPage('pattern-page'), 7000);
+            } else showFullscreenNotification('እባክዎ የተጠቃሚ ስም እና የይለፍ ቃል ያስገቡ');
+        }
+
+        // ----- PATTERN selection (Pattern.mp3.mp3) -----
+        function selectPattern(i) {
+            gameState.selectedPattern = i;
+            gameState.selectedPatternName = amharicPatterns[i];
+            document.querySelectorAll('.pattern-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.pattern-card')[i].classList.add('selected');
+            playSound('Pattern.mp3.mp3');     // <-- added
+            setTimeout(() => goToPage('board-page'), 1000);
+        }
+
+        // ----- BOARD selection (Kartela_registered / cancelled) -----
+        function toggleBoardSelection(num, el) {
+            if (gameState.gameStarted) {
+                showSelectionErrorNotification('ጨዋታው ተጀምሯል! ካርቴላ መምረጥ አይቻልም።');
+                return;
+            }
+            if (gameState.selectedBoards.has(num)) { 
+                gameState.selectedBoards.delete(num); 
+                el.classList.remove('selected'); 
+                showFullscreenNotification(`ካርቴላ ${num} ተሰርዟል`);
+                playSound('Kartela cancelled.mp3.mp3');   // <-- added
+            } else { 
+                gameState.selectedBoards.add(num); 
+                el.classList.add('selected'); 
+                showFullscreenNotification(`ካርቴላ ${num} ተመዝግቧል`); 
+                playSound('Kartela_registered.mp3.mp3');   // <-- added
+            }
+            gameState.editedTotalPlayed = null;
+            updateSelectedCounter(); 
+            updateCalculations();
+        }
+
+        // ----- Game amount / Round (Game round.mp3.mp3) -----
+        function setGameAmount(a) { 
+            gameState.gameValue = a; 
+            gameState.editedGameValue = null; 
+            document.getElementById('game-amount-btn').textContent = a; 
+            updateCalculations(); 
+            showFullscreenNotification(`የተመደበው የጨዋታ መጠን ${a} ብርና ዙር ${getEffectiveTotalRounds()} ነው።`); 
+            playSound('Game round.mp3.mp3');   // <-- added
+        }
+        function setRounds(r) { 
+            gameState.totalRounds = r; 
+            gameState.editedTotalRounds = null; 
+            document.getElementById('round-btn').textContent = r; 
+            updateCalculations(); 
+            showFullscreenNotification(`የተመደበው የጨዋታ መጠን ${getEffectiveGameValue()} ብርና ዙር ${r} ነው።`); 
+            playSound('Game round.mp3.mp3');   // <-- added
+        }
+
+        // ----- Shuffle button (Shuffle.mp3.mp3) -----
+        function shuffleNumbers() {
+            if (gameState.isShuffling) return;
+            playSound('Shuffle.mp3.mp3');      // <-- added
+            gameState.isShuffling = true;
+            // rest of original shuffle effect (visual) unchanged
+            document.querySelectorAll('.number-btn').forEach(b => b.classList.add('shuffling'));
+            let count = 0;
+            let si = setInterval(() => {
+                document.querySelectorAll('.number-btn').forEach(b => b.style.transform = `rotate(${Math.random()*20-10}deg) scale(${0.9+Math.random()*0.2})`);
+                count++;
+                if (count >= 60) { 
+                    clearInterval(si); 
+                    gameState.isShuffling = false; 
+                    document.querySelectorAll('.number-btn').forEach(b => { b.classList.remove('shuffling'); b.style.transform = ''; }); 
+                }
+            }, 100);
+        }
+
+        // ----- Play/Stop/Continue (Game started / stopped / continued) -----
+        function toggleGamePlay() {
+            const btn = document.getElementById('play-stop-btn');
+            if (gameState.playState === 0) { 
+                gameState.playState = 1; 
+                btn.classList.add('active'); 
+                btn.textContent = '⏸'; 
+                showFullscreenNotification('ጨዋታው ተጀምሯል'); 
+                playSound('Game started.mp3.mp3');   // <-- added
+                startGamePlay(); 
+            }
+            else if (gameState.playState === 1) { 
+                gameState.playState = 2; 
+                btn.classList.remove('active'); 
+                btn.textContent = '▶'; 
+                showFullscreenNotification('ጨዋታው ቆሟል'); 
+                playSound('Game stopped.mp3.mp3');    // <-- added
+                clearInterval(gameState.autoCallInterval); 
+                document.getElementById('lastCalledBtn').classList.add('pulsate-red');
+            }
+            else if (gameState.playState === 2) { 
+                gameState.playState = 1; 
+                btn.classList.add('active'); 
+                btn.textContent = '⏸'; 
+                showFullscreenNotification('ጨዋታው ቀጥሏል'); 
+                playSound('Game continued.mp3.mp3');   // <-- added
+                setTimeout(() => { startGamePlay(); }, 2000);
+                document.getElementById('lastCalledBtn').classList.remove('pulsate-red'); 
+            }
+        }
+
+        // ----- CHECK WINNER section with all four audio cues -----
+        function checkWinner() {
+            const inp = document.getElementById('board-check-input').value.trim();
+            if (gameState.selectedBoards.size === 0) { 
+                showSelectionErrorNotification('ካርቴላው አልተመዘገበም ወንድሜ'); 
+                playSound('Kartela not registered.mp3.mp3');   // <-- added
+                document.getElementById('board-check-input').value = ''; 
+                return; 
+            }
+            if (!inp) { 
+                showFullscreenNotification('እባክዎ ካርቴላ ቁጥር ያስገቡ'); 
+                playSound('Kartela not registered.mp3.mp3');   // <-- added (generic missing)
+                return; 
+            }
+            let bn = parseInt(inp);
+            if (isNaN(bn) || bn<1 || bn>300) { 
+                showSelectionErrorNotification('Not our kartela/board'); 
+                playSound('Not our kartela.mp3.mp3');          // <-- added
+                document.getElementById('board-check-input').value = ''; 
+                return; 
+            }
+            if (!gameState.selectedBoards.has(bn)) { 
+                showSelectionErrorNotification('ያልተመዘገበ ካርቴላ!'); 
+                playSound('Kartela not registered.mp3.mp3');   // <-- added
+                document.getElementById('board-check-input').value = ''; 
+                return; 
+            }
+            const boardNumbers = gameState.boardData[bn];
+            let patternsToCheck = (gameState.selectedPattern === 0) ? unifiedLinePatterns : [patternExamples[gameState.selectedPattern]];
+            let anyWinner = false;
+            let winningPatternIndices = [];
+            for (let pat of patternsToCheck) {
+                let ok = true;
+                for (let idx of pat) { 
+                    let num = boardNumbers[idx]; 
+                    if (num !== 'FREE' && !gameState.calledNumbers.has(num)) { ok = false; break; } 
+                }
+                if (ok) { anyWinner = true; winningPatternIndices = pat; break; }
+            }
+            if (anyWinner) {
+                const base = (getEffectiveGameValue() * gameState.selectedBoards.size) / getEffectiveTotalRounds();
+                let won = base * 0.8;
+                gameState.wonAmount += won;
+                playSound('Won.mp3.mp3');                       // <-- added
+                showWinnerDisplay(bn, won, winningPatternIndices);
+                showFlowerAnimation(); 
+                setTimeout(hideFlowerAnimation, 7000);
+            } else {
+                showLoserNotification('አላሸነፍክም ወንድሜ');
+                playSound('Not winner.mp3.mp3');                 // <-- added
+            }
+            document.getElementById('board-check-input').value = '';
+        }
+
+        // ----- Bingo number calling: each number triggers its own prerecorded audio B1.mp3.mp3 .. O75.mp3.mp3 -----
+        function callNumber(number) {
+            if (gameState.calledNumbers.has(number)) return;
+            gameState.calledNumbers.add(number);
+            gameState.lastCalledNumber = number;
+            let letter = 'B'; 
+            if (number>=16 && number<=30) letter='I'; 
+            else if (number>=31 && number<=45) letter='N'; 
+            else if (number>=46 && number<=60) letter='G'; 
+            else if (number>=61 && number<=75) letter='O';
+            const displayNum = `${letter}-${number}`;
+            document.getElementById('lastCalledBtn').textContent = displayNum;
+            // Play exact audio file, e.g. "B1.mp3.mp3", "I16.mp3.mp3", ..., "O75.mp3.mp3"
+            let audioFile = letter + number + '.mp3.mp3';   // matches required naming
+            playSound(audioFile);
+            showFloatingNumber(letter, number);
+            markNumberOnBoard(number);
+        }
+
+        // ----- all other original functions (goToPage, startCountdownTimer, etc.) unchanged, only the audio-relevant ones above modified -----
+        function startCountdownTimer() {
+            if (gameState.countdownTimer) clearInterval(gameState.countdownTimer);
+            gameState.countdownTime = 780;
+            updateCountdownDisplay();
+            gameState.countdownTimer = setInterval(() => {
+                gameState.countdownTime--;
+                updateCountdownDisplay();
+                const boardPageActive = document.getElementById('board-page').classList.contains('active-page');
+                const overlay = document.getElementById('fullscreen-countdown');
+                if (gameState.countdownTime <= 120 && boardPageActive) {
+                    overlay.classList.add('active');
+                    const mins = Math.floor(gameState.countdownTime / 60);
+                    const secs = gameState.countdownTime % 60;
+                    document.getElementById('countdown-time-display').textContent = 
+                        `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+                } else { overlay.classList.remove('active'); }
+                if (gameState.countdownTime <= 0) {
+                    clearInterval(gameState.countdownTimer);
+                    initializeGame();
+                    gameState.gameActive = true;
+                    gameState.gameStarted = true;
+                    goToPage('game-page');
+                    applyBoardSelectionDisabledState();
+                }
+            }, 1000);
+        }
+        function updateCountdownDisplay() { const m = Math.floor(gameState.countdownTime/60); const s = gameState.countdownTime%60; document.getElementById('countdown-timer').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; }
+        function applyBoardSelectionDisabledState() { document.querySelectorAll('.board-number').forEach(b => { if(gameState.gameStarted) b.classList.add('disabled-selection'); else b.classList.remove('disabled-selection'); }); }
+        function goToPage(pageId) {
+            if (pageId !== 'board-page' && gameState.countdownTimer) { clearInterval(gameState.countdownTimer); gameState.countdownTimer = null; document.getElementById('fullscreen-countdown').classList.remove('active'); }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+            if (pageId === 'game-page') { if (!gameState.gameActive) { initializeGame(); gameState.gameActive = true; } }
+            if (pageId === 'board-page') {
+                if (gameState.countdownTimer) clearInterval(gameState.countdownTimer);
+                setTimeout(() => { startCountdownTimer(); if (gameState.countdownTime > 0 && !gameState.autoScrollEnabled) startAutoScroll(); applyBoardSelectionDisabledState(); }, 100);
+            }
+        }
+        function startAutoScroll() { /* unchanged */ if (gameState.autoScrollEnabled) return; gameState.autoScrollEnabled = true; const btn = document.getElementById('auto-scroll-btn'); btn.textContent = '⏸'; btn.classList.add('playing'); const container = document.getElementById('boards-scroll-container'); const scrollDuration = 600000; let startTime, startScrollTop; function step(timestamp) { if (!gameState.autoScrollEnabled) return; if (!startTime) { startTime = timestamp; startScrollTop = container.scrollTop; } const elapsed = timestamp - startTime; const progress = Math.min(elapsed / scrollDuration, 1); container.scrollTop = startScrollTop + (container.scrollHeight - container.clientHeight - startScrollTop) * progress; if (progress < 1) requestAnimationFrame(step); else { container.scrollTop = 0; startTime = null; if (gameState.countdownTime > 0 && gameState.autoScrollEnabled) requestAnimationFrame(step); else stopAutoScroll(); } } requestAnimationFrame(step); }
+        function stopAutoScroll() { gameState.autoScrollEnabled = false; const btn = document.getElementById('auto-scroll-btn'); btn.textContent = '▶'; btn.classList.remove('playing'); }
+        function scrollBoards(amount) { document.getElementById('boards-scroll-container').scrollTop += amount; }
+        function openStats() { if (prompt('የይለፍ ቃል ያስገቡ:') === 'esubalew2321') { updateStatsDisplay(); goToPage('stats-page'); } else showFullscreenNotification('የተሳሳተ የይለፍ ቃል!'); }
+        function getEffectiveGameValue() { return gameState.editedGameValue !== null ? gameState.editedGameValue : gameState.gameValue; }
+        function getEffectiveTotalRounds() { return gameState.editedTotalRounds !== null ? gameState.editedTotalRounds : gameState.totalRounds; }
+        function getEffectiveTotalPlayed() { if (gameState.editedTotalPlayed !== null) return gameState.editedTotalPlayed; return gameState.selectedBoards.size * getEffectiveGameValue(); }
+        function updateStatsDisplay() { const total = getEffectiveTotalPlayed(); document.getElementById('total-played-amount').textContent = total.toLocaleString(); document.getElementById('total-profit').textContent = (total * 0.2).toLocaleString(); document.getElementById('down-count').textContent = (400000 - total).toLocaleString(); }
+        function filterStats() { const f = document.getElementById('date-from').value, t = document.getElementById('date-to').value; if (f && t) showFullscreenNotification(`ከ ${f} እስከ ${t} የተፈለገውን አፍርስዋል`); else showFullscreenNotification('እባክዎ ቀን ይምረጡ'); }
+        function resetWithPassword(origin) { const pwd = prompt('እባክዎ የይለፍ ቃል ያስገቡ:'); if (pwd !== 'Merkeb2123Asse1219') { showFullscreenNotification('የተሳሳተ የይለፍ ቃል!'); return; } editTotalAndPackages(); if (origin==='game') { resetGameNoPrompt(); showFullscreenNotification('ጨዋታው እንደገና ተጀምሯል (አርትዖት ተደርጓል)'); } else if (origin==='stats') { updateStatsDisplay(); showFullscreenNotification('ስታቲስቲክስ እንደገና ተጀምሯል (አርትዖት ተደርጓል)'); } document.getElementById('game-amount-btn').textContent = getEffectiveGameValue(); document.getElementById('round-btn').textContent = getEffectiveTotalRounds(); updateCalculations(); updateStatsDisplay(); }
+        function editTotalAndPackages() { let newTotal = prompt('አዲስ "ጠቅላላ የተጫወተ መጠን" ያስገቡ (ቁጥር ብቻ):', getEffectiveTotalPlayed()); if (newTotal!==null && !isNaN(parseFloat(newTotal)) && isFinite(newTotal)) gameState.editedTotalPlayed = parseFloat(newTotal); else gameState.editedTotalPlayed = null; let newGameValue = prompt('አዲስ "የጨዋታ ዋጋ" ያስገቡ (100,200,500,1000,1500):', getEffectiveGameValue()); if (newGameValue!==null && !isNaN(parseInt(newGameValue))) { let val = parseInt(newGameValue); if ([100,200,500,1000,1500].includes(val)) gameState.editedGameValue = val; else { showFullscreenNotification('ትክክለኛ ዋጋ አይደለም, እንደቀድሞው ቀርቷል'); gameState.editedGameValue = null; } } else gameState.editedGameValue = null; let newRounds = prompt('አዲስ "ዙር" ያስገቡ (1,2,4,6,8,10,12):', getEffectiveTotalRounds()); if (newRounds!==null && !isNaN(parseInt(newRounds))) { let r = parseInt(newRounds); if ([1,2,4,6,8,10,12].includes(r)) gameState.editedTotalRounds = r; else { showFullscreenNotification('ትክክለኛ ዙር አይደለም, እንደቀድሞው ቀርቷል'); gameState.editedTotalRounds = null; } } else gameState.editedTotalRounds = null; document.getElementById('game-amount-btn').textContent = getEffectiveGameValue(); document.getElementById('round-btn').textContent = getEffectiveTotalRounds(); }
+        function resetGameNoPrompt() { if (gameState.currentRound === getEffectiveTotalRounds()) { gameState.selectedBoards.clear(); gameState.currentRound = 1; gameState.wonAmount = 0; document.querySelectorAll('.board-number.selected').forEach(b => b.classList.remove('selected')); updateSelectedCounter(); updateCalculations(); } initializeGame(); gameState.gameActive = true; gameState.gameStarted = false; applyBoardSelectionDisabledState(); hideFlowerAnimation(); document.getElementById('lastCalledBtn').classList.remove('pulsate-red'); restartFloatingButtonAnimation(); }
+        function initializePatterns() { const c = document.getElementById('patterns-container'); c.innerHTML = ''; patternDefinitions.forEach((def, i) => { const card = document.createElement('div'); card.className = 'pattern-card'; card.innerHTML = `<div>${def.nameAm}<br><span style="font-size:0.8rem;color:goldenrod;">${def.nameEn}</span></div>`; card.onclick = () => { selectPattern(i); showPatternExample(i); }; c.appendChild(card); }); }
+        function showPatternExample(idx) { /* unchanged */ if (gameState.patternExampleTimeout) clearTimeout(gameState.patternExampleTimeout); if (gameState.unifiedExampleInterval) { clearInterval(gameState.unifiedExampleInterval); gameState.unifiedExampleInterval = null; } const modal = document.getElementById('pattern-example-modal'); if (idx === 0) { gameState.unifiedExampleIndex = 0; showUnifiedExample(); gameState.unifiedExampleInterval = setInterval(() => { gameState.unifiedExampleIndex = (gameState.unifiedExampleIndex + 1) % unifiedExamples.length; showUnifiedExample(); }, 4000); modal.style.display = 'flex'; if (!document.fullscreenElement) document.documentElement.requestFullscreen(); gameState.patternExampleTimeout = setTimeout(() => { closePatternExample(); }, 16000); } else { document.getElementById('pattern-example-title').textContent = `${patternDefinitions[idx].nameAm} (${patternDefinitions[idx].nameEn}) - የድል ቅርጽ ምሳሌ`; const board = document.getElementById('pattern-example-board'); board.innerHTML = ''; let winPattern = patternExamples[idx] || unifiedLinePatterns[0]; for (let i=0;i<25;i++) { let cell = document.createElement('div'); cell.className = 'pattern-example-cell'; if (i===12) { cell.textContent = 'FREE'; cell.classList.add('free'); } else { let n; if (i<5) n = Math.floor(Math.random()*15)+1; else if (i<10) n = Math.floor(Math.random()*15)+16; else if (i<15) n = Math.floor(Math.random()*15)+31; else if (i<20) n = Math.floor(Math.random()*15)+46; else n = Math.floor(Math.random()*15)+61; cell.textContent = n; } if (winPattern.includes(i)) cell.classList.add('winner'); board.appendChild(cell); } modal.style.display = 'flex'; if (!document.fullscreenElement) document.documentElement.requestFullscreen(); gameState.patternExampleTimeout = setTimeout(() => { closePatternExample(); }, 4000); } }
+        function showUnifiedExample() { const modal = document.getElementById('pattern-example-modal'); const ex = unifiedExamples[gameState.unifiedExampleIndex]; document.getElementById('pattern-example-title').textContent = `${ex.name} - ምሳሌ`; const board = document.getElementById('pattern-example-board'); board.innerHTML = ''; for (let i=0;i<25;i++) { let cell = document.createElement('div'); cell.className = 'pattern-example-cell'; if (i===12) { cell.textContent = 'FREE'; cell.classList.add('free'); } else { let n; if (i<5) n = Math.floor(Math.random()*15)+1; else if (i<10) n = Math.floor(Math.random()*15)+16; else if (i<15) n = Math.floor(Math.random()*15)+31; else if (i<20) n = Math.floor(Math.random()*15)+46; else n = Math.floor(Math.random()*15)+61; cell.textContent = n; } if (ex.pattern.includes(i)) cell.classList.add('winner'); board.appendChild(cell); } }
+        function closePatternExample() { document.getElementById('pattern-example-modal').style.display = 'none'; if (gameState.patternExampleTimeout) { clearTimeout(gameState.patternExampleTimeout); gameState.patternExampleTimeout = null; } if (gameState.unifiedExampleInterval) { clearInterval(gameState.unifiedExampleInterval); gameState.unifiedExampleInterval = null; } }
+        function initializeBoards() { const container = document.getElementById('boards-grid'); container.innerHTML = ''; for (let i=1;i<=300;i++) { let b = document.createElement('div'); b.className = 'board-number'; b.textContent = i; b.onclick = () => toggleBoardSelection(i, b); container.appendChild(b); gameState.boardData[i] = generateBoardNumbers(i); } updateCalculations(); }
+        function generateBoardNumbers(boardNumber) { const nums = [], ranges = [{min:1,max:15},{min:16,max:30},{min:31,max:45},{min:46,max:60},{min:61,max:75}]; let seed = boardNumber; const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }; for (let c=0;c<5;c++) { let col = []; let range = ranges[c]; for (let r=0;r<5;r++) { let n; do { n = Math.floor(rand() * (range.max-range.min+1)) + range.min; } while(col.includes(n)); col.push(n); } col.sort((a,b)=>a-b); for (let r=0;r<5;r++) nums[r*5 + c] = col[r]; } nums[12] = 'FREE'; return nums; }
+        function updateSelectedCounter() { document.getElementById('selected-count-large').textContent = gameState.selectedBoards.size; }
+        function updateCalculations() { const base = (getEffectiveGameValue() * gameState.selectedBoards.size) / getEffectiveTotalRounds(); const potential = Math.round(base * 0.8); document.getElementById('potential-won-display').textContent = potential.toLocaleString(); updateFloatingWinAmount(); document.getElementById('potential-amount-game').innerHTML = `${potential.toLocaleString()} ብር`; }
+        function updateFloatingWinAmount() { const base = (getEffectiveGameValue() * gameState.selectedBoards.size) / getEffectiveTotalRounds(); const potential = Math.round(base * 0.8); const btn = document.getElementById('floatingWinBtn'); if (btn) btn.innerHTML = `${potential.toLocaleString()} ብር`; }
+        function initializeNumberRows() { createNumberRow('b-numbers',1,15); createNumberRow('i-numbers',16,30); createNumberRow('n-numbers',31,45); createNumberRow('g-numbers',46,60); createNumberRow('o-numbers',61,75); gameState.remainingNumbers = Array.from({length:75}, (_,i)=>i+1); }
+        function createNumberRow(id, s, e) { let c = document.getElementById(id); c.innerHTML = ''; for (let i=s;i<=e;i++) { let b = document.createElement('div'); b.className = 'number-btn'; b.textContent = i; b.dataset.number = i; c.appendChild(b); } }
+        function initializeGame() { gameState.calledNumbers.clear(); gameState.currentRound = 1; gameState.wonAmount = 0; gameState.remainingNumbers = Array.from({length:75}, (_,i)=>i+1); gameState.lastCalledNumber = null; gameState.playState = 0; document.getElementById('lastCalledBtn').textContent = '-'; document.getElementById('lastCalledBtn').classList.remove('pulsate-red'); document.querySelectorAll('.number-btn').forEach(b => b.classList.remove('called')); document.getElementById('play-stop-btn').classList.remove('active'); document.getElementById('play-stop-btn').textContent = '▶'; if (gameState.autoCallInterval) clearInterval(gameState.autoCallInterval); gameState.autoCallInterval = null; gameState.gameActive = true; }
+        function startGamePlay() { if (gameState.remainingNumbers.length === 0) { showFullscreenNotification('ሁሉም ቁጥሮች ተጠርተዋል!'); gameState.playState = 0; document.getElementById('play-stop-btn').classList.remove('active'); document.getElementById('play-stop-btn').textContent = '▶'; return; } if (gameState.autoCallInterval) clearInterval(gameState.autoCallInterval); gameState.autoCallInterval = setInterval(() => { if (gameState.remainingNumbers.length === 0 || gameState.playState !== 1) { clearInterval(gameState.autoCallInterval); return; } let idx = Math.floor(Math.random() * gameState.remainingNumbers.length); let num = gameState.remainingNumbers[idx]; gameState.remainingNumbers.splice(idx, 1); callNumber(num); if (gameState.remainingNumbers.length === 0) { showFullscreenNotification('ጨዋታው ተጠናቅቋል!'); gameState.playState = 0; document.getElementById('play-stop-btn').classList.remove('active'); document.getElementById('play-stop-btn').textContent = '▶'; clearInterval(gameState.autoCallInterval); } }, 6000); }
+        function callLetter(letter) { let min=1,max=15; if (letter==='I') {min=16;max=30;} else if(letter==='N'){min=31;max=45;} else if(letter==='G'){min=46;max=60;} else if(letter==='O'){min=61;max=75;} let avail = gameState.remainingNumbers.filter(n => n>=min && n<=max); if (avail.length) { let idx = Math.floor(Math.random() * avail.length); let num = avail[idx]; gameState.remainingNumbers = gameState.remainingNumbers.filter(n => n!==num); callNumber(num); } }
+        function showFloatingNumber(letter, number) { if (!document.getElementById('game-page').classList.contains('active-page')) return; const letterCell = document.getElementById(`letter-${letter}`); const targetElement = document.querySelector(`.number-btn[data-number="${number}"]`); if (!letterCell || !targetElement) return; const letterRect = letterCell.getBoundingClientRect(); const targetRect = targetElement.getBoundingClientRect(); const startX = letterRect.left + letterRect.width / 2; const startY = letterRect.top + letterRect.height / 2; const targetX = targetRect.left + targetRect.width / 2; const targetY = targetRect.top + targetRect.height / 2; const label = document.createElement('div'); label.className = 'floating-number'; label.textContent = `${letter}-${number}`; label.style.setProperty('--start-x', `${startX}px`); label.style.setProperty('--start-y', `${startY}px`); label.style.setProperty('--target-x', `${targetX}px`); label.style.setProperty('--target-y', `${targetY}px`); label.style.left = `${startX}px`; label.style.top = `${startY}px`; document.body.appendChild(label); setTimeout(() => { markNumberOnBoard(number); label.remove(); }, 1500); }
+        function markNumberOnBoard(number) { const btn = document.querySelector(`.number-btn[data-number="${number}"]`); if (btn && !btn.classList.contains('called')) btn.classList.add('called'); }
+        function showWinnerDisplay(boardNumber, wonAmount, winPattern) { if (gameState.winnerTimeout) clearTimeout(gameState.winnerTimeout); const wd = document.getElementById('winner-display'); document.getElementById('winner-message').textContent = `${Math.round(wonAmount).toLocaleString()} ብር በትክክል አሸንፈሀል ወንድሜ`; const wb = document.getElementById('winner-board'); wb.innerHTML = ''; let nums = gameState.boardData[boardNumber]; for (let i=0;i<25;i++) { let cell = document.createElement('div'); cell.className = 'winner-cell'; if (i===12) { cell.textContent = 'FREE'; cell.classList.add('free'); } else cell.textContent = nums[i]; if (winPattern && winPattern.includes(i)) cell.classList.add('winning-cell'); wb.appendChild(cell); } const dollsBg = document.getElementById('dolls-bg'); dollsBg.innerHTML = ''; for (let i=0;i<40;i++) { let doll = document.createElement('div'); doll.className = 'doll'; doll.style.left = Math.random() * 100 + '%'; doll.style.top = Math.random() * 100 + '%'; doll.style.animationDelay = Math.random() * 2 + 's'; doll.style.animationDuration = (1.5 + Math.random()) + 's'; doll.textContent = ['🧸','🎎','👯','💃','🕺','🤹','🎪','🧩'][Math.floor(Math.random()*8)]; dollsBg.appendChild(doll); } wd.classList.add('active'); if (!document.fullscreenElement) document.documentElement.requestFullscreen(); gameState.winnerTimeout = setTimeout(() => { closeWinnerDisplay(); }, 40000); }
+        function closeWinnerDisplay() { document.getElementById('winner-display').classList.remove('active'); if (gameState.winnerTimeout) { clearTimeout(gameState.winnerTimeout); gameState.winnerTimeout = null; } gameState.currentRound++; if (gameState.currentRound <= getEffectiveTotalRounds()) { initializeGame(); gameState.gameActive = true; goToPage('game-page'); } else { gameState.currentRound = 1; gameState.gameStarted = false; applyBoardSelectionDisabledState(); goToPage('board-page'); } }
+        function showFlowerAnimation() { document.querySelectorAll('.flower-corner').forEach(f => f.classList.add('active')); }
+        function hideFlowerAnimation() { document.querySelectorAll('.flower-corner').forEach(f => f.classList.remove('active')); }
+        function createFloatingWinButton() { if (!document.getElementById('floatingWinBtn')) { let btn = document.createElement('div'); btn.id = 'floatingWinBtn'; btn.className = 'floating-win-button'; btn.innerHTML = '0 ብር'; btn.onclick = floatingWinClick; document.body.appendChild(btn); } }
+        function floatingWinClick() { const base = (getEffectiveGameValue() * gameState.selectedBoards.size) / getEffectiveTotalRounds(); const potential = Math.round(base * 0.8); showFullscreenNotification(`${potential.toLocaleString()} ብር`); }
+        function restartFloatingButtonAnimation() { let btn = document.getElementById('floatingWinBtn'); btn.style.animation = 'none'; btn.offsetHeight; btn.style.animation = 'moveInsideViewport 60s infinite linear, dynamicColor 3s infinite'; }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        // expose globals
+        window.closePatternExample = closePatternExample;
+        window.closeWinnerDisplay = closeWinnerDisplay;
+        window.goToPage = goToPage;
+        window.toggleFullscreen = toggleFullscreen;
+        window.login = login;
+        window.openStats = openStats;
+        window.filterStats = filterStats;
+        window.resetWithPassword = resetWithPassword;
+        window.selectPattern = selectPattern;
+        window.showPatternExample = showPatternExample;
+        window.setGameAmount = setGameAmount;
+        window.setRounds = setRounds;
+        window.toggleAutoScroll = toggleAutoScroll;
+        window.scrollBoards = scrollBoards;
+        window.toggleBoardSelection = toggleBoardSelection;
+        window.checkWinner = checkWinner;
+        window.toggleGamePlay = toggleGamePlay;
+        window.shuffleNumbers = shuffleNumbers;
+        window.callLetter = callLetter;
+        window.floatingWinClick = floatingWinClick;
+        window.resetGameNoPrompt = resetGameNoPrompt;
+    </script>
+</body>
+</html>
